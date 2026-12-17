@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ethio.edu</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; color: #333; }
+        header { background-color: #1e3a8a; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 19px; margin: 0; }
+        header nav a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; }
+        .hero { background-color: #2563eb; color: white; text-align: center; padding: 40px 20px; }
+        .search-box input { width: 85%; max-width: 550px; padding: 14px 20px; font-size: 16px; border: none; border-radius: 25px; outline: none; margin-top: 15px; }
+        .container { padding: 40px 20px; max-width: 1200px; margin: auto; text-align: center; }
+        .grade-filters, .topic-filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .filter-btn, .topic-btn { padding: 10px 18px; border: 2px solid #2563eb; background: white; color: #2563eb; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .filter-btn.active, .filter-btn:hover, .topic-btn.active, .topic-btn:hover { background: #2563eb; color: white; }
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .book-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; }
+        .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+        .btn { display: block; padding: 10px; background-color: #2563eb; color: white; border-radius: 5px; text-decoration: none; font-weight: bold; margin-top: 15px; }
+        .btn:hover { background-color: #1d4ed8; }
+        .quiz-wrapper { background: white; border-radius: 12px; margin-bottom: 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .score-board { display: flex; justify-content: space-between; align-items: center; max-width: 750px; margin: 15px auto; padding: 12px 20px; background: #eff6ff; border-radius: 8px; font-size: 18px; }
+        .reset-btn { padding: 8px 15px; background: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .quiz-list { max-width: 750px; margin: auto; text-align: left; }
+        .question-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 15px; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        .opt-btn { padding: 10px; text-align: left; background: white; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .opt-btn:hover:not(:disabled) { background: #e2e8f0; }
+        .opt-btn.correct { background: #10b981; color: white; border-color: #059669; }
+        .opt-btn.wrong { background: #ef4444; color: white; border-color: #dc2626; }
+        .explanation { margin-top: 10px; padding: 10px; background: #fef3c7; border-left: 4px solid #f59e0b; font-size: 14px; display: none; }
+        footer { background-color: #1e3a8a; color: white; text-align: center; padding: 15px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>የኢትዮጵያ ትምህርት መድረክ (1-12)</h1>
+        <nav>
+            <a href="#books-section">መጽሐፍት</a>
+            <a href="#quiz-section">60 ጥያቄዎች</a>
+            <a href="#feedback-section">አስተያየት</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h2>ከ1ኛ እስከ 12ኛ ክፍል ቀጥተኛ PDF መጽሐፍት እና 60 የፈተና ጥያቄዎች!</h2>
+        <p>የሚፈልጉትን መጽሐፍ ይፈልጉ፣ ክፍል ይምረጡ ወይም በተለያዩ ርዕሶች እራስዎን ይፈትኑ።</p>
+        <div class="search-box">
+            <input type="text" id="searchInput" onkeyup="filterBooks()" placeholder="መጽሐፍ ይፈልጉ (ለምሳሌ፦ Grade 10 Biology, 9ኛ ክፍል ፊዚክስ, Grade 8)...">
+        </div>
+    </section>
+
+    <section id="books-section" class="container">
+        <h2>ቀጥተኛ PDF መጽሐፍት (Grades 1 - 12)</h2>
+        <div class="grade-filters" id="gradeFilters">
+            <button class="filter-btn active" onclick="setGradeFilter('all', this)">ሁሉም (All)</button>
+            <button class="filter-btn" onclick="setGradeFilter('1-4', this)">1ኛ - 4ኛ ክፍል</button>
+            <button class="filter-btn" onclick="setGradeFilter('5-8', this)">5ኛ - 8ኛ ክፍል</button>
+            <button class="filter-btn" onclick="setGradeFilter('9', this)">9ኛ ክፍል</button>
+            <button class="filter-btn" onclick="setGradeFilter('10', this)">10ኛ ክፍል</button>
+            <button class="filter-btn" onclick="setGradeFilter('11', this)">11ኛ ክፍል</button>
+            <button class="filter-btn" onclick="setGradeFilter('12', this)">12ኛ ክፍል</button>
+        </div>
+
+        <div class="book-grid" id="bookList"></div>
+        <p id="noResult" style="display: none; color: red; font-weight: bold; margin-top: 20px;">ይቅርታ፣ የፈለጉት መጽሐፍ አልተገኘም!</p>
+    </section>
+
+    <section id="quiz-section" class="container quiz-wrapper">
+        <h2>የመለማመጃ ጥያቄዎች (60 Questions & Examples)</h2>
+        <p>ርዕስ ይምረጡና እውቀትዎን ይፈትኑ፦</p>
+
+        <div class="topic-filters" id="topicFilters">
+            <button class="topic-btn active" onclick="loadQuizTopic('all', this)">ሁሉም 60 ጥያቄዎች</button>
+            <button class="topic-btn" onclick="loadQuizTopic('Biology', this)">ባዮሎጂ (10)</button>
+            <button class="topic-btn" onclick="loadQuizTopic('Physics', this)">ፊዚክስ (10)</button>
+            <button class="topic-btn" onclick="loadQuizTopic('Chemistry', this)">ኬሚስትሪ (10)</button>
+            <button class="topic-btn" onclick="loadQuizTopic('Mathematics', this)">ሂሳብ (10)</button>
+            <button class="topic-btn" onclick="loadQuizTopic('English', this)">እንግሊዝኛ (10)</button>
+            <button class="topic-btn" onclick="loadQuizTopic('IT & General', this)">IT እና አጠቃላይ (10)</button>
+        </div>
+
+        <div class="score-board">
+            <span>ውጤት (Score): <strong id="scoreDisplay">0</strong> / <strong id="totalQuestionsDisplay">60</strong></span>
+            <button onclick="resetQuiz()" class="reset-btn">እንደገና ጀምር (Reset)</button>
+        </div>
+
+        <div id="quizContainer" class="quiz-list"></div>
+    </section>
+
+    <section id="feedback-section" class="container" style="background: white; border-radius: 12px; margin-bottom: 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+        <h2>የተማሪዎች አስተያየት እና ጥያቄ (Feedback)</h2>
+        <p>ስለ ድረ-ገጹ ያለዎትን አስተያየት ወይም እንዲጨመር የሚፈልጉትን መጽሐፍ እዚህ ይጻፉ፦</p>
+
+        <div style="max-width: 600px; margin: 20px auto; text-align: left;">
+            <input type="text" id="studentName" placeholder="ስምዎን ይጻፉ (ለምሳሌ፦ አበበ ከበደ)..." style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;">
+            <textarea id="studentComment" rows="3" placeholder="አስተያየትዎን ወይም ጥያቄዎን እዚህ ይጻፉ..." style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;"></textarea>
+            <button onclick="addComment()" class="btn" style="width: 100%; border: none; cursor: pointer; font-size: 16px;">አስተያየት ላክ (Post Comment)</button>
+        </div>
+
+        <div id="commentsList" style="max-width: 600px; margin: 20px auto; text-align: left;"></div>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+
+        <h3>ይህንን ድረ-ገጽ ለጓደኞችዎ ያጋሩ!</h3>
+        <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 15px;">
+            <button onclick="shareSite()" style="padding: 12px 24px; background-color: #10b981; color: white; border: none; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer;">
+                🔗 ሊንኩን ኮፒ አድርግ / አጋራ (Share)
+            </button>
+            <button onclick="shareTelegram()" style="padding: 12px 24px; background-color: #0088cc; color: white; border: none; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer;">
+                ✈️ በቴሌግራም ላክ (Telegram)
+            </button>
+            <button onclick="shareWhatsApp()" style="padding: 12px 24px; background-color: #25D366; color: white; border: none; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer;">
+                💬 በዋትስአፕ ላክ (WhatsApp)
+            </button>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 የኢትዮጵያ ዲጂታል ቤተ-መጽሐፍት (Grades 1–12)።</p>
+    </footer>
+
+    <script>
+        const booksData = [
+            // 1-4 ክፍል
+            { grade: "1-4", title: "4ኛ ክፍል ሂሳብ (Grade 4 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "1-4", title: "1ኛ - 3ኛ ክፍል መጽሐፍት (Grades 1-3)", desc: "የመጀመሪያ ደረጃ መጽሐፍት ቋት", link: "https://fetena.net" },
+            
+            // 5-8 ክፍል
+            { grade: "5-8", title: "5ኛ ክፍል አካባቢ ሳይንስ (Grade 5 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "5-8", title: "6ኛ ክፍል አካባቢ ሳይንስ (Grade 6 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "5-8", title: "7ኛ ክፍል አጠቃላይ ሳይንስ (Grade 7 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "5-8", title: "8ኛ ክፍል አጠቃላይ ሳይንስ (Grade 8 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "5-8", title: "8ኛ ክፍል ህብረተሰብ (Grade 8 Social Studies)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+
+            // 9ኛ ክፍል
+            { grade: "9", title: "9ኛ ክፍል ባዮሎጂ (Grade 9 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ፊዚክስ (Grade 9 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://ethiobookreview.com" },
+            { grade: "9", title: "9ኛ ክፍል ኬሚስትሪ (Grade 9 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ሂሳብ (Grade 9 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል እንግሊዝኛ (Grade 9 English)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://moe.gov.et" },
+            { grade: "9", title: "9ኛ ክፍል አማርኛ (Grade 9 Amharic)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ጂኦግራፊ (Grade 9 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ታሪክ (Grade 9 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ዜግነት (Grade 9 Citizenship)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ኢኮኖሚክስ (Grade 9 Economics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+
+            // 10ኛ ክፍል
+            { grade: "10", title: "10ኛ ክፍል ባዮሎጂ (Grade 10 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "10", title: "10ኛ ክፍል ፊዚክስ (Grade 10 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "10", title: "10ኛ ክፍል ኬሚስትሪ (Grade 10 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "10", title: "10ኛ ክፍል ሂሳብ (Grade 10 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+
+            // 11ኛ ክፍል
+            { grade: "11", title: "11ኛ ክፍል ባዮሎጂ (Grade 11 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "11", title: "11ኛ ክፍል ፊዚክስ (Grade 11 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "11", title: "11ኛ ክፍል ኬሚስትሪ (Grade 11 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "11", title: "11ኛ ክፍል ታሪክ (Grade 11 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "11", title: "11ኛ ክፍል IT (Grade 11 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+
+            // 12ኛ ክፍል
+            { grade: "12", title: "12ኛ ክፍል ፊዚክስ (Grade 12 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "12", title: "12ኛ ክፍል ኬሚስትሪ (Grade 12 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "12", title: "12ኛ ክፍል ሂሳብ (Grade 12 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "12", title: "12ኛ ክፍል ጂኦግራፊ (Grade 12 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "12", title: "12ኛ ክፍል IT (Grade 12 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "12", title: "12ኛ ክፍል ግብርና (Grade 12 Agriculture)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" }
+        ];
+
+        let currentGrade = 'all';
+
+        function renderBooks() {
+            const list = document.getElementById('bookList');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            list.innerHTML = '';
+            let count = 0;
+
+            booksData.forEach(book => {
+                const matchGrade = (currentGrade === 'all' || book.grade === currentGrade);
+                const matchSearch = (book.title.toLowerCase().includes(search) || book.desc.toLowerCase().includes(search));
+
+                if (matchGrade && matchSearch) {
+                    count++;
+                    list.innerHTML += `
+                        <div class="book-card">
+                            <div>
+                                <span class="badge">Grade ${book.grade}</span>
+                                <h3>${book.title}</h3>
+                                <p>${book.desc}</p>
+                            </div>
+                            <a href="${book.link}" target="_blank" class="btn">መጽሐፉን ክፈት (Open PDF)</a>
+                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('noResult').style.display = count === 0 ? 'block' : 'none';
+        }
+
+        function setGradeFilter(grade, btn) {
+            currentGrade = grade;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderBooks();
+        }
+
+        function filterBooks() { renderBooks(); }
+
+        const quizData = [
+            // Biology (1-10)
+            { topic: "Biology", q: "1. የሕዋስ (Cell) ኃይል ማመንጫ ክፍል ማን ይባላል?", opts: ["Nucleus", "Mitochondria", "Ribosome", "Vacuole"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ Mitochondria ምግብን ወደ ATP ኃይል ስለሚቀይር 'Powerhouse of the cell' ይባላል።" },
+            { topic: "Biology", q: "2. ዕፅዋት ምግባቸውን የሚያዘጋጁበት ሂደት ምን ይባላል?", opts: ["Respiration", "Photosynthesis", "Digestion", "Osmosis"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ Photosynthesis በፀሐይ ብርሃን፣ ውሃ እና ካርቦን ዳይኦክሳይድ ግሉኮስ የማምረት ሂደት ነው።" },
+            { topic: "Biology", q: "3. የዘረመል መረጃን (Genetic material) የሚይዘው የትኛው ነው?", opts: ["DNA", "Lipid", "Starch", "Enzyme"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ DNA (Deoxyribonucleic acid) የሕያዋን ፍጥረታትን የዘር መረጃ ይይዛል።" },
+            { topic: "Biology", q: "4. በእንስሳት ሕዋስ ውስጥ የማይገኝ ክፍል የቱ ነው?", opts: ["Cell membrane", "Cytoplasm", "Cell wall", "Nucleus"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ Cell wall የሚገኘው በዕፅዋት ሕዋስ ውስጥ እንጂ በእንስሳት ሕዋስ ውስጥ የለም።" },
+            { topic: "Biology", q: "5. ኦክሲጅንን ከሳንባ ወደ ሰውነት ክፍሎች የሚያደርስ የደም ሕዋስ የቱ ነው?", opts: ["White blood cell", "Red blood cell", "Platelet", "Plasma"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ Red blood cells (ቀይ የደም ሕዋሳት) ሄሞግሎቢን ስላላቸው ኦክሲጅን ያጓጉዛሉ።" },
+            { topic: "Biology", q: "6. የሕያዋን ፍጥረታት መሰረታዊ የሕይወት አሃድ (Unit of life) ምንድን ነው?", opts: ["Tissue", "Organ", "Cell", "System"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ ሕዋስ (Cell) የሁሉም ሕያዋን ፍጥረታት ትንሹ መሰረታዊ ክፍል ነው።" },
+            { topic: "Biology", q: "7. ፕሮቲን የሚመረትበት የሕዋስ ክፍል የቱ ነው?", opts: ["Ribosome", "Lysosome", "Golgi body", "Cell wall"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ Ribosomes አሚኖ አሲዶችን በማገናኘት ፕሮቲን ያመርታሉ።" },
+            { topic: "Biology", q: "8. የሰው ልጅ ልብ ስንት ክፍሎች (Chambers) አሉት?", opts: ["2", "3", "4", "5"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ የሰው ልብ 2 Atria እና 2 Ventricles በድምሩ 4 ክፍሎች አሉት።" },
+            { topic: "Biology", q: "9. ባክቴሪያ በየትኛው ምድብ (Kingdom) ይመደባል?", opts: ["Plantae", "Fungi", "Monera", "Protista"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ ባክቴሪያዎች ኒውክሊየስ የሌላቸው (Prokaryotic) በመሆናቸው Monera ውስጥ ይመደባሉ።" },
+            { topic: "Biology", q: "10. ኢንዛይሞች (Enzymes) በኬሚካላዊ ባህሪያቸው ምንድን ናቸው?", opts: ["Carbohydrates", "Proteins", "Fats", "Vitamins"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ሁሉም ኢንዛይሞች ኬሚካላዊ ሂደቶችን የሚያፋጥኑ ፕሮቲኖች ናቸው።" },
+
+            // Physics (11-20)
+            { topic: "Physics", q: "11. የኃይል (Force) መለኪያ አሃድ (SI Unit) ምንድን ነው?", opts: ["Joule", "Watt", "Newton", "Pascal"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ Force = mass × acceleration ሲሆን መለኪያው Newton (N) ነው።" },
+            { topic: "Physics", q: "12. ፍጥነት (Speed) የሚሰላው በየትኛው ቀመር ነው?", opts: ["Distance × Time", "Distance / Time", "Mass × Velocity", "Force / Area"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ አንድ መኪና 100 ኪ.ሜ በ2 ሰዓት ቢጓዝ ፍጥነቱ 100/2 = 50 ኪ.ሜ/ሰዓት ነው።" },
+            { topic: "Physics", q: "13. የብርሃን ፍጥነት በባዶ ቦታ (Vacuum) ውስጥ ስንት ነው?", opts: ["3 × 10⁸ m/s", "3 × 10⁵ m/s", "340 m/s", "9.8 m/s"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ ብርሃን በሰከንድ 300,000,000 ሜትር (3 × 10⁸ m/s) ይጓዛል።" },
+            { topic: "Physics", q: "14. የኤሌክትሪክ ጅረት (Electric Current) መለኪያ ምንድን ነው?", opts: ["Volt", "Ohm", "Ampere", "Watt"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ የኤሌክትሪክ ጅረት (I) በ Ampere (A) ይለካል።" },
+            { topic: "Physics", q: "15. የመሬት ስበት ፍጥነት (Acceleration due to gravity, g) በግምት ስንት ነው?", opts: ["5.5 m/s²", "9.8 m/s²", "12.4 m/s²", "1.6 m/s²"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ በመሬት ላይ የሚወድቅ ማንኛውም ነገር በሰከንድ 9.8 m/s² ይፈጥናል።" },
+            { topic: "Physics", q: "16. የሥራ (Work) እና የጉልበት (Energy) SI መለኪያ ምንድን ነው?", opts: ["Newton", "Joule", "Pascal", "Hertz"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ Work = Force × Distance ሲሆን መለኪያው Joule (J) ነው።" },
+            { topic: "Physics", q: "17. ቬክተር መጠን (Vector quantity) የሆነው የቱ ነው?", opts: ["Mass", "Time", "Temperature", "Velocity"], ans: 3, exp: "ምሳሌ/ማብራሪያ፦ Velocity መጠን (Magnitude) እና አቅጣጫ (Direction) ስላለው Vector ነው።" },
+            { topic: "Physics", q: "18. የግፊት (Pressure) ቀመር የቱ ነው?", opts: ["Force × Area", "Force / Area", "Mass / Volume", "Work / Time"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ Pressure = Force / Area ሲሆን መለኪያው Pascal (Pa) ነው።" },
+            { topic: "Physics", q: "19. ድምፅ መጓዝ የማይችለው በየትኛው ውስጥ ነው?", opts: ["አየር (Air)", "ውሃ (Water)", "ብረት (Solid)", "ባዶ ቦታ (Vacuum)"], ans: 3, exp: "ምሳሌ/ማብራሪያ፦ ድምፅ ለመጓዝ ቁስ አካል (Medium) ስለሚፈልግ በባዶ ቦታ (Vacuum) አይጓዝም።" },
+            { topic: "Physics", q: "20. የኦም ሕግ (Ohm's Law) ቀመር የቱ ነው?", opts: ["V = I × R", "P = I × V", "F = m × a", "E = m × c²"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ ቮልቴጅ (V) = ጅረት (I) × ተቃውሞ (R)።" },
+
+            // Chemistry (21-30)
+            { topic: "Chemistry", q: "21. የውሃ (Water) ኬሚካላዊ ቀመር ምንድን ነው?", opts: ["CO₂", "H₂O", "O₂", "NaCl"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ውሃ ከሁለት ሃይድሮጅን እና ከአንድ ኦክሲጅን አቶሞች (H₂O) ይሰራል።" },
+            { topic: "Chemistry", q: "22. የአቶም ኒውክሊየስ ውስጥ የሚገኙት ቅንጣቶች እነማን ናቸው?", opts: ["Proton & Electron", "Proton & Neutron", "Electron & Neutron", "Electron only"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ፕሮቶን (+) እና ኒውትሮን (0) በኒውክሊየስ ውስጥ ሲገኙ ኤሌክትሮን (-) በዙሪያው ይዞራል።" },
+            { topic: "Chemistry", q: "23. የምግብ ጨው (Table Salt) ኬሚካላዊ ስም ምንድን ነው?", opts: ["Sodium Chloride", "Potassium Chloride", "Calcium Carbonate", "Sodium Hydroxide"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ የምግብ ጨው ቀመር NaCl (Sodium Chloride) ነው።" },
+            { topic: "Chemistry", q: "24. የንጹህ ውሃ pH መጠን ስንት ነው?", opts: ["0", "5", "7", "14"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ pH 7 ገለልተኛ (Neutral) ነው፤ ከ7 በታች አሲድ፣ ከ7 በላይ ቤዝ ነው።" },
+            { topic: "Chemistry", q: "25. የኦክሲጅን አቶሚክ ቁጥር (Atomic Number) ስንት ነው?", opts: ["6", "7", "8", "16"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ ኦክሲጅን 8 ፕሮቶኖች ስላሉት አቶሚክ ቁጥሩ 8 ነው።" },
+            { topic: "Chemistry", q: "26. ጠጣር ነገር ሳይቀልጥ በቀጥታ ወደ ጋዝ የሚቀየርበት ሂደት ምን ይባላል?", opts: ["Melting", "Evaporation", "Sublimation", "Condensation"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ ለምሳሌ ደረቅ በረዶ (Dry ice) በቀጥታ ወደ ጋዝ ሲቀየር Sublimation ይባላል።" },
+            { topic: "Chemistry", q: "27. በአየር ውስጥ በብዛት (78%) የሚገኘው ጋዝ የቱ ነው?", opts: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ የምድር ከባቢ አየር 78% ናይትሮጅን እና 21% ኦክሲጅን ነው።" },
+            { topic: "Chemistry", q: "28. የወርቅ (Gold) ኬሚካላዊ ምልክት (Symbol) ምንድን ነው?", opts: ["Ag", "Au", "Fe", "Pb"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ Au ከላቲን ቃል 'Aurum' የመጣ የወርቅ ምልክት ነው።" },
+            { topic: "Chemistry", q: "29. አሲድ እና ቤዝ ሲዋሃዱ ምን ይፈጥራሉ?", opts: ["ጨው እና ውሃ", "ጋዝ ብቻ", "ብረት", "ዘይት"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ Acid + Base → Salt + Water (Neutralization reaction)።" },
+            { topic: "Chemistry", q: "30. ኤሌክትሮን ምን አይነት የኤሌክትሪክ ሙል (Charge) አለው?", opts: ["Positive (+)", "Negative (-)", "Neutral (0)", "Both"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ኤሌክትሮን አሉታዊ (Negative) ሙል አለው።" },
+
+            // Mathematics (31-40)
+            { topic: "Mathematics", q: "31. የ 2x + 6 = 14 እኩልታ የ x ዋጋ ስንት ነው?", opts: ["2", "4", "6", "8"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 2x = 14 - 6 → 2x = 8 → x = 8 / 2 = 4።" },
+            { topic: "Mathematics", q: "32. የአንድ ሦስት ማዕዘን (Triangle) የውስጥ ማዕዘናት ድምር ስንት ዲግሪ ነው?", opts: ["90°", "180°", "270°", "360°"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ የማንኛውም ሦስት ማዕዘን ሦስቱ ማዕዘናት ሲደመሩ ሁልጊዜ 180° ነው።" },
+            { topic: "Mathematics", q: "33. የ 144 ስኩዌር ሩት (√144) ስንት ነው?", opts: ["10", "11", "12", "14"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ 12 × 12 = 144 ስለሆነ √144 = 12 ነው።" },
+            { topic: "Mathematics", q: "34. የ 5! (5 Factorial) ዋጋ ስንት ነው?", opts: ["25", "60", "120", "15"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ 5! = 5 × 4 × 3 × 2 × 1 = 120።" },
+            { topic: "Mathematics", q: "35. ራዲየሱ 7 ሴ.ሜ የሆነ ክብ ዙሪያ (Circumference) ስንት ነው? (π ≈ 22/7)", opts: ["22 ሴ.ሜ", "44 ሴ.ሜ", "154 ሴ.ሜ", "14 ሴ.ሜ"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ C = 2πr = 2 × (22/7) × 7 = 44 ሴ.ሜ።" },
+            { topic: "Mathematics", q: "36. ከሚከተሉት ውስጥ ብቸኛ ቁጥር (Prime Number) የሆነው የቱ ነው?", opts: ["9", "15", "17", "21"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ 17 ለ1 እና ለራሱ ብቻ የሚካፈል Prime Number ነው።" },
+            { topic: "Mathematics", q: "37. የ 2³ + 3² ዋጋ ስንት ነው?", opts: ["12", "15", "17", "18"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ 2³ = 8 እና 3² = 9 ሲሆን 8 + 9 = 17 ነው።" },
+            { topic: "Mathematics", q: "38. የ 200 ብር 25% ስንት ብር ነው?", opts: ["25 ብር", "50 ብር", "75 ብር", "100 ብር"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 200 × (25/100) = 50 ብር።" },
+            { topic: "Mathematics", q: "39. ጎኖቹ 3 ሴ.ሜ እና 4 ሴ.ሜ የሆኑ ቀጥተኛ ሦስት ማዕዘን ሃይፖተነስ (Hypotenuse) ስንት ነው?", opts: ["5 ሴ.ሜ", "6 ሴ.ሜ", "7 ሴ.ሜ", "12 ሴ.ሜ"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ በፓይታጎረስ ሕግ c = √(3² + 4²) = √(9 + 16) = √25 = 5።" },
+            { topic: "Mathematics", q: "40. የ log₁₀(1000) ዋጋ ስንት ነው?", opts: ["2", "3", "10", "100"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 10³ = 1000 ስለሆነ log₁₀(1000) = 3 ነው።" },
+
+            // English (41-50)
+            { topic: "English", q: "41. She _____ to school every morning.", opts: ["go", "goes", "going", "gone"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ በSimple Present Tense ለ 'She/He/It' ግሱ ላይ '-es/-s' ይጨመራል (goes)።" },
+            { topic: "English", q: "42. What is the synonym (ተመሳሳይ ቃል) of 'Happy'?", opts: ["Sad", "Joyful", "Angry", "Tired"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 'Joyful' እና 'Happy' ሁለቱም ደስተኛ የሚል ተመሳሳይ ትርጉም አላቸው።" },
+            { topic: "English", q: "43. They _____ football yesterday.", opts: ["play", "plays", "played", "playing"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ 'Yesterday' (ትናንት) ያለፈ ጊዜን ስለሚያሳይ Simple Past (played) እንጠቀማለን።" },
+            { topic: "English", q: "44. Which word is an Adjective (ቅጽል)?", opts: ["Run", "Beautiful", "Quickly", "Table"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 'Beautiful' (ቆንጆ) ስምን የሚገልጽ ቅጽል (Adjective) ነው።" },
+            { topic: "English", q: "45. I have lived in Addis Ababa _____ 2015.", opts: ["for", "since", "at", "on"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ትክክለኛ የመጀመሪያ ዓመት ሲጠቀስ (2015) 'since' እንጠቀማለን።" },
+            { topic: "English", q: "46. What is the antonym (ተቃራኒ ቃል) of 'Ancient'?", opts: ["Old", "Modern", "Historic", "Past"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 'Ancient' (ጥንታዊ) ተቃራኒው 'Modern' (ዘመናዊ) ነው።" },
+            { topic: "English", q: "47. If it rains, I _____ at home.", opts: ["will stay", "stayed", "staying", "have stayed"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ Conditional Type 1: If + Simple Present, will + Verb 1 (will stay)።" },
+            { topic: "English", q: "48. Choose the correct plural form of 'Child':", opts: ["Childs", "Children", "Childrens", "Childes"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ 'Child' (ልጅ) የብዙ ቁጥሩ 'Children' (ልጆች) ነው።" },
+            { topic: "English", q: "49. The book is _____ the table.", opts: ["in", "on", "at", "to"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ በጠረጴዛ ላይ ያለ ነገርን ለመግለጽ 'on' እንጠቀማለን።" },
+            { topic: "English", q: "50. Which sentence is grammatically correct?", opts: ["He don't like coffee.", "He doesn't likes coffee.", "He doesn't like coffee.", "He not like coffee."], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ ከ 'doesn't' በኋላ ዋናው ግስ ያለ 's' ይገባል (doesn't like)።" },
+
+            // IT & General (51-60)
+            { topic: "IT & General", q: "51. የኮምፒውተር አንጎል (Brain of the Computer) ተብሎ የሚጠራው የቱ ነው?", opts: ["Monitor", "Keyboard", "CPU", "Mouse"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ CPU (Central Processing Unit) ሁሉንም የኮምፒውተር ስሌቶች ይሰራል።" },
+            { topic: "IT & General", q: "52. HTML ምን ማለት ነው?", opts: ["Hyper Text Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyperlink Text Management"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ HTML ድረ-ገጾችን ለመገንባት የሚያገለግል ቋንቋ ነው።" },
+            { topic: "IT & General", q: "53. የዓድዋ ድል የተካሄደው በየትኛው ዓመተ ምሕረት ነው?", opts: ["1888 ዓ.ም", "1896 ዓ.ም", "1928 ዓ.ም", "1933 ዓ.ም"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ የዓድዋ ድል በኢትዮጵያ አቆጣጠር የካቲት 23 ቀን 1888 ዓ.ም ተካሄደ።" },
+            { topic: "IT & General", q: "54. የኢትዮጵያ ረጅሙ ተራራ ማን ይባላል?", opts: ["ባሌ ተራራ", "ራስ ዳሸን", "ዝቋላ", "እንጦጦ"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ራስ ዳሸን (4,550 ሜትር) በሰሜን ተራሮች የሚገኝ ረጅሙ ተራራ ነው።" },
+            { topic: "IT & General", q: "55. RAM ምን ዓይነት ማህደረ ትውስታ (Memory) ነው?", opts: ["ቋሚ (Permanent)", "ጊዜያዊ (Temporary/Volatile)", "የውጭ (External)", "ሲዲ (CD)"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ኮምፒውተር ሲጠፋ RAM ላይ ያለ መረጃ ስለሚጠፋ ጊዜያዊ (Volatile) ነው።" },
+            { topic: "IT & General", q: "56. የአፍሪካ ህብረት (AU) ዋና መስሪያ ቤት የት ይገኛል?", opts: ["ናይሮቢ", "ካይሮ", "አዲስ አበባ", "አክራ"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ የአፍሪካ ህብረት ዋና መስሪያ ቤት በአዲስ አበባ፣ ኢትዮጵያ ይገኛል።" },
+            { topic: "IT & General", q: "57. 1 ጊጋባይት (1 GB) ስንት ሜጋባይት (MB) ነው?", opts: ["100 MB", "512 MB", "1024 MB", "2048 MB"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ በኮምፒውተር መለኪያ 1 GB = 1024 MB ነው።" },
+            { topic: "IT & General", q: "58. የዓባይ ወንዝ (Blue Nile) መነሻ ሐይቅ ማን ይባላል?", opts: ["ሐይቅ ጣና", "ሐይቅ ዝዋይ", "ሐይቅ አባያ", "ሐይቅ ላንጋኖ"], ans: 0, exp: "ምሳሌ/ማብራሪያ፦ ታላቁ የዓባይ ወንዝ ከጣና ሐይቅ ይነሳል።" },
+            { topic: "IT & General", q: "59. በዓለም ትልቁ ውቅያኖስ የቱ ነው?", opts: ["አትላንቲክ", "ህንድ", "ፓሲፊክ", "አርክቲክ"], ans: 2, exp: "ምሳሌ/ማብራሪያ፦ ፓሲፊክ ውቅያኖስ (Pacific Ocean) የዓለማችን ትልቁ ውቅያኖስ ነው።" },
+            { topic: "IT & General", q: "60. የፀሐይ ሥርዓተ-ፈለክ (Solar System) ትልቁ ፕላኔት ማን ነው?", opts: ["ማርስ (Mars)", "ጁፒተር (Jupiter)", "ሳተርን (Saturn)", "መሬት (Earth)"], ans: 1, exp: "ምሳሌ/ማብራሪያ፦ ጁፒተር (Jupiter) በፀሐይ ዙሪያ ከሚዞሩ ፕላኔቶች ሁሉ ትልቁ ነው።" }
+        ];
+
+        let score = 0;
+        let currentTopic = 'all';
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            const filtered = currentTopic === 'all' ? quizData : quizData.filter(q => q.topic === currentTopic);
+            document.getElementById('totalQuestionsDisplay').innerText = filtered.length;
+
+            filtered.forEach((item, idx) => {
+                let optsHtml = '';
+                item.opts.forEach((opt, oIdx) => {
+                    optsHtml += `<button class="opt-btn" onclick="checkAnswer(this, ${oIdx === item.ans}, 'exp-${idx}')">${opt}</button>`;
+                });
+
+                container.innerHTML += `
+                    <div class="question-card">
+                        <span class="badge">${item.topic}</span>
+                        <h4>${item.q}</h4>
+                        <div class="options-grid">${optsHtml}</div>
+                        <div id="exp-${idx}" class="explanation">${item.exp}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function checkAnswer(btn, isCorrect, expId) {
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('.opt-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('scoreDisplay').innerText = score;
+            } else {
+                btn.classList.add('wrong');
+            }
+            document.getElementById(expId).style.display = 'block';
+        }
+
+        function loadQuizTopic(topic, btn) {
+            currentTopic = topic;
+            score = 0;
+            document.getElementById('scoreDisplay').innerText = score;
+            document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            score = 0;
+            document.getElementById('scoreDisplay').innerText = score;
+            renderQuiz();
+        }
+
+        function loadComments() {
+            const saved = JSON.parse(localStorage.getItem('eduComments')) || [
+                { name: "ሳሙኤል (9ኛ ክፍል)", text: "በጣም ጠቃሚ ድረ-ገጽ ነው! ሁሉንም መጽሐፍት በቀላሉ አገኘሁ።" }
+            ];
+            const list = document.getElementById('commentsList');
+            list.innerHTML = '';
+            saved.forEach(c => {
+                list.innerHTML += `
+                    <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid #2563eb; margin-bottom: 10px;">
+                        <strong style="color: #1e3a8a;">${c.name}</strong>
+                        <p style="margin: 5px 0 0; font-size: 14px;">${c.text}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function addComment() {
+            const name = document.getElementById('studentName').value.trim();
+            const text = document.getElementById('studentComment').value.trim();
+            if (!name || !text) {
+                alert("እባክዎ ስምዎን እና አስተያየትዎን ይጻፉ!");
+                return;
+            }
+            const saved = JSON.parse(localStorage.getItem('eduComments')) || [
+                { name: "ሳሙኤል (9ኛ ክፍል)", text: "በጣም ጠቃሚ ድረ-ገጽ ነው! ሁሉንም መጽሐፍት በቀላሉ አገኘሁ።" }
+            ];
+            saved.unshift({ name, text });
+            localStorage.setItem('eduComments', JSON.stringify(saved));
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentComment').value = '';
+            loadComments();
+        }
+
+        function shareSite() {
+            const url = window.location.href;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'የኢትዮጵያ ዲጂታል ቤተ-መጽሐፍት (1-12)',
+                    text: 'ከ1ኛ እስከ 12ኛ ክፍል መጽሐፍት እና 60 የፈተና ጥያቄዎች በነጻ!',
+                    url: url
+                });
+            } else {
+                navigator.clipboard.writeText(url);
+                alert('የድረ-ገጹ ሊንክ ኮፒ ተደርጓል! አሁን ለጓደኞችዎ መላክ ይችላሉ።');
+            }
+        }
+
+        function shareTelegram() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent('ከ1ኛ እስከ 12ኛ ክፍል መጽሐፍት እና 60 የፈተና ጥያቄዎች በነጻ!');
+            window.open(`https://t.me{url}&text=${text}`, '_blank');
+        }
+
+        function shareWhatsApp() {
+            const text = encodeURIComponent('ከ1ኛ እስከ 12ኛ ክፍል መጽሐፍት እና 60 የፈተና ጥያቄዎች በነጻ! ' + window.location.href);
+            window.open(`https://whatsapp.com{text}`, '_blank');
+        }
+
+        renderBooks();
+        renderQuiz();
+        loadComments();
+    </script>
+</body>
+</html>
